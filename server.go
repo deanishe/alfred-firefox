@@ -47,7 +47,7 @@ func initLogging() error {
 			_ = os.Rename(logfile, logfile+".1")
 		}
 	}
-	file, err := os.OpenFile(logfile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+	file, err := os.OpenFile(logfile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return err
 	}
@@ -92,7 +92,7 @@ func writePID() error {
 		}
 	}
 
-	return ioutil.WriteFile(pidFile, []byte(strconv.FormatInt(int64(os.Getpid()), 10)), 0600)
+	return ioutil.WriteFile(pidFile, []byte(strconv.FormatInt(int64(os.Getpid()), 10)), 0o600)
 }
 
 func getBrowserName() (name string) {
@@ -107,12 +107,20 @@ func getBrowserName() (name string) {
 		log.Printf("[ERROR] couldn't get app info for pid %d: %s", ppid, err)
 		return
 	}
-	m := regexp.MustCompile(`"LSDisplayName"="(.+)"`).FindSubmatch(data)
-	if m == nil {
-		log.Printf("couldn't parse app name from %q", data)
-		return
+
+	rxs := []*regexp.Regexp{
+		// Golden Gate
+		regexp.MustCompile(`^"(.+)" ASN:`),
+		// earlier versions
+		regexp.MustCompile(`"LSDisplayName"="(.+)"`),
 	}
-	name = string(m[1])
+	for _, rx := range rxs {
+		if m := rx.FindSubmatch(data); m != nil {
+			return string(m[1])
+		}
+	}
+
+	log.Printf("couldn't parse app name from %q", data)
 	return
 }
 
