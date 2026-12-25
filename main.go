@@ -11,14 +11,12 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"io/ioutil"
 	"log"
 	"os"
 	"os/user"
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
 
 	aw "github.com/deanishe/awgo"
 	"github.com/deanishe/awgo/update"
@@ -28,10 +26,7 @@ import (
 	"github.com/peterbourgon/ff/ffcli"
 )
 
-const (
-	maxCacheAge = time.Minute * 30
-	wrapWidth   = 72
-)
+const wrapWidth = 72
 
 const (
 	helpURL  = "https://github.com/deanishe/alfred-firefox/issues"
@@ -128,7 +123,7 @@ func init() {
 
 func run() {
 	for _, dir := range scriptDirs {
-		if err := os.MkdirAll(dir, 0700); err != nil {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
 			panic(err)
 		}
 	}
@@ -155,6 +150,7 @@ func (m registerMagic) Keyword() string { return "register" }
 func (m registerMagic) Description() string {
 	return "Re-register workflow with Firefox"
 }
+
 func (m registerMagic) RunText() string {
 	return "Registered. Re-open Firefox extension to connect."
 }
@@ -196,7 +192,7 @@ func setup(force bool) error {
 	}
 
 	util.MustExist(filepath.Dir(manifestPath))
-	if err := ioutil.WriteFile(manifestPath, data, 0644); err != nil {
+	if err := os.WriteFile(manifestPath, data, 0o644); err != nil {
 		return err
 	}
 	log.Printf("wrote native app manifest to %q", util.PrettyPath(manifestPath))
@@ -217,7 +213,8 @@ func wrap(text string) string {
 			if line == "" {
 				continue
 			}
-			b.WriteString(line + " ")
+			b.WriteString(line)
+			b.WriteString(" ")
 		}
 		paras[i] = wordwrap.WrapString(b.String(), wrapWidth)
 	}

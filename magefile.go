@@ -1,7 +1,7 @@
 // Copyright (c) 2019 Dean Jackson <deanishe@deanishe.net>
 // MIT Licence applies http://opensource.org/licenses/MIT
 
-// +build mage
+//go:build mage
 
 package main
 
@@ -42,7 +42,7 @@ func init() {
 }
 
 // Aliases are aliases for Mage commands.
-var Aliases = map[string]interface{}{
+var Aliases = map[string]any{
 	"b":   Build,
 	"ext": Extension,
 }
@@ -96,7 +96,7 @@ func Assets() error {
 func Build() error {
 	mg.Deps(Assets)
 	fmt.Println("building executable ...")
-	if err := os.MkdirAll(buildDir, 0750); err != nil {
+	if err := os.MkdirAll(buildDir, 0o750); err != nil {
 		return err
 	}
 	return sh.RunWith(info.Env(), "go", "build", "-o", buildDir+"/"+binaryName, ".")
@@ -109,7 +109,7 @@ func Link() error {
 	if err := sh.Rm(info.InstallDir); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(info.InstallDir), 0750); err != nil {
+	if err := os.MkdirAll(filepath.Dir(info.InstallDir), 0o750); err != nil {
 		return err
 	}
 	if err := build.Symlink(info.InstallDir, buildDir, true); err != nil {

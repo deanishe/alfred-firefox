@@ -6,7 +6,6 @@ package main
 import (
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"os"
 	"os/exec"
@@ -60,7 +59,7 @@ func initLogging() error {
 
 // return PID of running server or 0.
 func getPID() int {
-	if data, err := ioutil.ReadFile(pidFile); err == nil {
+	if data, err := os.ReadFile(pidFile); err == nil {
 		if pid, err := strconv.Atoi(string(data)); err == nil {
 			return pid
 		}
@@ -85,14 +84,14 @@ func writePID() error {
 
 		start := time.Now()
 		for processRunning(pid) {
-			if time.Now().Sub(start) > time.Second*2 {
+			if time.Since(start) > time.Second*2 {
 				return fmt.Errorf("server already running")
 			}
 			time.Sleep(time.Millisecond * 100)
 		}
 	}
 
-	return ioutil.WriteFile(pidFile, []byte(strconv.FormatInt(int64(os.Getpid()), 10)), 0o600)
+	return os.WriteFile(pidFile, []byte(strconv.FormatInt(int64(os.Getpid()), 10)), 0o600)
 }
 
 func getBrowserName() (name string) {

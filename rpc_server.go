@@ -41,7 +41,7 @@ func newRPCService(addr string, client *firefox) (*rpcServer, error) {
 		return nil, err
 	}
 
-	if err = os.Chmod(addr, 0600); err != nil {
+	if err = os.Chmod(addr, 0o600); err != nil {
 		return nil, err
 	}
 
@@ -320,10 +320,12 @@ type responseHistory struct {
 	Error   string    `json:"error"`
 }
 
+/*
 type responseTabCurrent struct {
 	Tab   Tab    `json:"payload"`
 	Error string `json:"error"`
 }
+*/
 
 type responseBookmarks struct {
 	Bookmarks []Bookmark `json:"payload"`
@@ -335,10 +337,12 @@ type responseDownload struct {
 	Error     string     `json:"error"`
 }
 
+/*
 type responseBool struct {
 	OK    bool   `json:"payload"`
 	Error string `json:"error"`
 }
+*/
 
 type responseNone struct {
 	Error string `json:"error"`
